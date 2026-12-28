@@ -5,6 +5,7 @@
     python calc.py                       # σύγκριση όλων των προσφορών (φάκελος: example)
     python calc.py --data my_data        # το ίδιο με τα δικά σας δεδομένα
     python calc.py --data my_data check  # έλεγχος: ο τύπος βγάζει τα ποσά των λογαριασμών σας;
+    python calc.py --data my_data alerts [--save]  # σύντομη σύνοψη + ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ/ΟΧΙ (για τον αυτόματο έλεγχο)
     python calc.py --data my_data el 0.139 5              # ρεύμα: τιμή €/kWh, πάγιο €/μήνα
     python calc.py --data my_data el 0.139 12.9 0.189 200 # κλιμακωτό: τιμή, πάγιο, τιμή πάνω από όριο, όριο kWh
     python calc.py --data my_data gas 0.056 14.9          # αέριο: τελική τιμή €/kWh, πάγιο €/μήνα
@@ -134,6 +135,72 @@ def check(profile, bills, mpd):
               f"{model:6.2f} € {model - b['total']:+7.2f} €")
 
 
+def months_of(p):
+    """Διάρκεια δέσμευσης σε μήνες από το πεδίο duration («12μ, ...», «24M»). None = κυμαινόμενο/άγνωστο."""
+    import re
+    m = re.match(r"\s*(\d+)", str(p.get("duration", "")))
+    return int(m.group(1)) if m else None
+
+
+def alerts(profile, offers, mpd, data_dir, save):
+    """Σύντομη σύνοψη για τον αυτόματο έλεγχο: οι καλύτερες προσφορές και ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ/ΟΧΙ."""
+    al = profile.get("alerts", {})
+    maxc = al.get("max_commitment_months", al.get("gas_max_commitment_months", 12))
+    el, gas = [], []
+    for p in offers["electricity"]:
+        m, pk, y = el_row(p, profile, mpd)
+        el.append({"name": p["name"], "month": m, "peak": pk, "year": y, "mo": months_of(p), "cur": p.get("current"),
+                   "free": "χωρίς ρήτρα" in str(p.get("duration", ""))})
+    for p in offers["gas"]:
+        y = gas_year(p["price"], p["fixed"], profile, p.get("no_summer_fixed", False))
+        import re
+        req = p.get("requires") or (re.search(r"(?:με|απαιτεί) ρεύμα (\w+)", p["name"]) or [None, None])[1]
+        gas.append({"name": p["name"], "month": y / 12, "year": y, "mo": months_of(p), "cur": p.get("current"), "req": req,
+                    "free": "χωρίς ρήτρα" in str(p.get("duration", ""))})
+    el.sort(key=lambda r: r["year"]); gas.sort(key=lambda r: r["year"])
+    ok = lambda r: r["mo"] is not None and (r["mo"] <= maxc or r["free"])  # χωρίς ρήτρα = ευέλικτο
+    mark = lambda r: ("✓" if ok(r) else " ") + f" {r['name'][:36]:36s}"
+    dur = lambda r: f"{r['mo']}μ" if r["mo"] else "κυμ."
+
+    print(f"ΡΕΥΜΑ  (✓ = έως {maxc} μήνες ή χωρίς ρήτρα)        τυπικός  μέγιστος  χρόνος")
+    for r in el[:6]:
+        print(f"{mark(r)} {r['month']:6.1f} € {r['peak']:7.1f} € {r['year']:6.0f} €  {dur(r)}")
+    print("ΑΕΡΙΟ                                        χρόνος")
+    for r in gas[:5]:
+        print(f"{mark(r)} {r['year']:6.0f} €  {dur(r)}")
+    be, bg = next((r for r in el if ok(r)), None), next((r for r in gas if ok(r) and not r["req"]), None)
+    cur_el = sum(r["year"] for r in el if r["cur"]); cur_gas = sum(r["year"] for r in gas if r["cur"])
+    if cur_el or cur_gas:
+        print(f"Σήμερα: ρεύμα {cur_el:.0f} €/χρόνο, αέριο {cur_gas:.0f} €/χρόνο")
+    # Συνδυασμός: ένα αέριο «με ρεύμα Χ» μετράει μόνο μαζί με ρεύμα του ίδιου παρόχου.
+    pairs = [(e, g) for e in el if ok(e) for g in gas if ok(g) and (not g["req"] or e["name"].lower().startswith(g["req"].lower()))]
+    if pairs:
+        e, g = min(pairs, key=lambda t: t[0]["year"] + t[1]["year"])
+        print(f"Καλύτερος συνδυασμός ✓: {e['name']} + {g['name']} = {e['year'] + g['year']:.0f} €/χρόνο"
+              + (f", κέρδος {cur_el + cur_gas - e['year'] - g['year']:.0f} €" if cur_el and cur_gas else ""))
+
+    why = []
+    if be and be["month"] < al.get("electricity_typical_month_below_eur", 0) and be["peak"] < al.get("electricity_max_month_below_eur", 1e9):
+        why.append(f"{be['name']}: {be['month']:.0f} €/μήνα (όριο {al['electricity_typical_month_below_eur']})")
+    if bg and bg["year"] < al.get("gas_fixed_year_below_eur", 0):
+        why.append(f"{bg['name']}: {bg['year']:.0f} €/χρόνο (όριο {al['gas_fixed_year_below_eur']})")
+    gap = al.get("same_provider_gap_below_eur_per_month")
+    home = {r["name"].split()[0] for r in el + gas if r["cur"]}
+    for rows, best in ((el, be), (gas, bg)):
+        same = next((r for r in rows if ok(r) and not r["cur"] and r["name"].split()[0] in home), None)
+        if gap and best and same and same is not best and same["month"] - best["month"] < gap:
+            why.append(f"{same['name']}: μόνο {same['month'] - best['month']:.1f} €/μήνα πάνω από το καλύτερο")
+    state_f = Path(data_dir) / "best.json"
+    prev = json.loads(state_f.read_text(encoding="utf-8")) if state_f.exists() else {}
+    now = {"electricity_year": round(be["year"]) if be else None, "gas_year": round(bg["year"]) if bg else None}
+    for k, best in (("electricity_year", be), ("gas_year", bg)):
+        if prev.get(k) and now[k] and prev[k] - now[k] >= 36:
+            why.append(f"{best['name']}: {(prev[k] - now[k]) / 12:.1f} €/μήνα φθηνότερο από τον προηγούμενο έλεγχο")
+    if save:
+        state_f.write_text(json.dumps(now, ensure_ascii=False) + "\n", encoding="utf-8")
+    print("ΕΙΔΟΠΟΙΗΣΗ: " + ("ΝΑΙ · " + "; ".join(why) if why else "ΟΧΙ"))
+
+
 def main():
     try:  # σωστά ελληνικά και σύμβολα και στα Windows
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -149,6 +216,8 @@ def main():
     mpd = municipal_per_day(profile, bills)
     e = profile["electricity"]
 
+    if a[:1] == ["alerts"]:
+        return alerts(profile, offers, mpd, data, "--save" in a)
     if a[:1] == ["check"]:
         return check(profile, bills, mpd)
     if a[:1] == ["el"]:
