@@ -1,0 +1,30 @@
+name: "🐞 Κάτι δεν δουλεύει"
+description: Λάθος ποσό, μήνυμα σφάλματος ή κάτι που δεν καταλαβαίνετε
+title: "🐞 "
+labels: ["feedback", "πρόβλημα"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **Μη γράφετε προσωπικά στοιχεία** και **μην ανεβάζετε τον λογαριασμό PDF**. Η σελίδα είναι δημόσια.
+  - type: textarea
+    id: what
+    attributes:
+      label: Τι έγινε;
+      placeholder: "π.χ. Ο υπολογιστής βγάζει 70 € ενώ ο λογαριασμός μου γράφει 64 €"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Τι κάνατε πριν; (ποια νούμερα βάλατε, ποια εντολή τρέξατε)
+  - type: textarea
+    id: error
+    attributes:
+      label: Μήνυμα σφάλματος (αν υπάρχει)
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: Υπολογιστής / browser (προαιρετικό)
+      placeholder: "π.χ. Windows 11, Chrome"

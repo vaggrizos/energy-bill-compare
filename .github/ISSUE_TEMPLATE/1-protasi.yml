@@ -1,0 +1,31 @@
+name: "💡 Πρόταση ή ιδέα"
+description: Κάτι που θα έκανε το εργαλείο πιο χρήσιμο ή πιο εύκολο
+title: "💡 "
+labels: ["feedback", "πρόταση"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ευχαριστώ που βοηθάτε να γίνει καλύτερο! 🙏
+        ⚠️ **Μη γράφετε προσωπικά στοιχεία** (όνομα, διεύθυνση, ΑΦΜ, αριθμό παροχής). Η σελίδα είναι δημόσια.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Τι θα θέλατε;
+      placeholder: "π.χ. Να μπορώ να βάλω και νυχτερινό τιμολόγιο"
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Γιατί θα σας βοηθούσε; (προαιρετικό)
+  - type: dropdown
+    id: part
+    attributes:
+      label: Σε ποιο κομμάτι;
+      options:
+        - "🟢 Η σελίδα-υπολογιστής (calculator.html)"
+        - "🔵 Οι λογαριασμοί PDF (extract_bills.py / calc.py)"
+        - "🟣 Η αυτόματη παρακολούθηση προσφορών"
+        - "📖 Οι οδηγίες (README)"
+        - "Δεν ξέρω / γενικά"

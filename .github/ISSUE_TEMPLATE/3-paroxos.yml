@@ -1,0 +1,48 @@
+name: "📄 Ο λογαριασμός του παρόχου μου δεν διαβάζεται σωστά"
+description: Το extract_bills.py δεν βρίσκει ή βρίσκει λάθος κάποιο ποσό
+title: "📄 Πάροχος: "
+labels: ["feedback", "πάροχος"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ⚠️ **ΜΗΝ ανεβάζετε τον λογαριασμό PDF.** Έχει όνομα, διεύθυνση, ΑΦΜ και αριθμό παροχής.
+        Γράψτε μόνο τα ονόματα των γραμμών και τα ποσά, όπως στο παράδειγμα.
+  - type: input
+    id: provider
+    attributes:
+      label: Πάροχος
+      placeholder: "π.χ. Protergia"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Είδος
+      options: ["⚡ Ρεύμα", "🔥 Φυσικό αέριο"]
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Τι βγάζει λάθος ή δεν βρίσκει;
+      placeholder: "π.χ. Δεν βρίσκει τη «Χρέωση προμήθειας»"
+    validations:
+      required: true
+  - type: textarea
+    id: lines
+    attributes:
+      label: Οι γραμμές του λογαριασμού, χωρίς προσωπικά στοιχεία
+      placeholder: |
+        Χρέωση Προμήθειας      29,47
+        Πάγιο                   5,00
+        Ρυθμιζόμενες χρεώσεις  12,70
+        Σύνολο                 65,11
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Ιδιωτικότητα
+      options:
+        - label: Έλεγξα ότι δεν έγραψα όνομα, διεύθυνση, ΑΦΜ, αριθμό παροχής ή μετρητή
+          required: true
