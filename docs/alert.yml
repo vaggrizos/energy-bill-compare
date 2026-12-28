@@ -1,0 +1,43 @@
+# Στέλνει email όταν η αναφορά βρει ευκαιρία.
+# Πώς: αν η πρώτη γραμμή του reports/LATEST.md αρχίζει με «ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ», ανοίγει ένα issue
+# σε αυτό το repo. Το GitHub στέλνει το issue με email στον ιδιοκτήτη του repo.
+# Δεν χρειάζεται κωδικός ή ρύθμιση email.
+name: Ειδοποίηση για προσφορά
+
+on:
+  push:
+    paths: ["reports/LATEST.md"]
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Δοκιμαστικό email (χωρίς να έχει βρεθεί προσφορά)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Έλεγχος και ειδοποίηση
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          TEST: ${{ inputs.test }}
+        run: |
+          first=$(head -n 1 reports/LATEST.md)
+          if [ "$TEST" = "true" ]; then
+            title="🧪 Δοκιμή ειδοποίησης προσφορών"
+            printf 'Αν διαβάζετε αυτό το email, οι ειδοποιήσεις δουλεύουν. Μπορείτε να κλείσετε το issue.\n\n@%s\n' "$OWNER" > body.md
+          elif echo "$first" | grep -q '^ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ'; then
+            title="⚡🔥 Βρέθηκε προσφορά: $(echo "$first" | sed 's/^ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ *·* *//' | cut -c1-200)"
+            { printf '@%s βρέθηκε προσφορά που αξίζει να δείτε.\n\n' "$OWNER"; cat reports/LATEST.md; } > body.md
+          else
+            echo "Καμία ευκαιρία: $first"
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md
