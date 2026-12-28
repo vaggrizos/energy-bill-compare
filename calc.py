@@ -15,7 +15,7 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 
-# Ρυθμιζόμενες χρεώσεις (ίδιες σε όλους τους παρόχους). Τιμές 2026, από λογαριασμούς ΗΡΩΝ.
+# Ρυθμιζόμενες χρεώσεις (ίδιες σε όλους τους παρόχους). Τιμές 2026, ελεγμένες σε πραγματικούς λογαριασμούς.
 # Αν αλλάξουν (π.χ. ΥΚΩ από 1/1/2027), αλλάζετε μόνο εδώ.
 EL = {
     "network_per_kva_year": 6.766,  # δίκτυο διανομής, €/kVA/έτος
@@ -32,15 +32,40 @@ GAS = {
 DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
+CSV_COLUMNS = ["είδος", "από", "έως", "kWh", "σύνολο_€", "προμήθεια_€", "δήμος_€", "ερτ_€"]
+
+
+def load_csv(path):
+    """Λογαριασμοί γραμμένοι με το χέρι (bills.csv). Ανοίγει και με Excel: διαχωριστικό ; ή , και δεκαδικά με κόμμα."""
+    import csv
+    from datetime import datetime
+    if not path.exists():
+        return []
+    text = path.read_text(encoding="utf-8-sig")
+    rows = list(csv.DictReader(text.splitlines(), delimiter=";" if text.count(";") >= text.count(",") else ","))
+    f = lambda x: float(str(x).replace(".", "").replace(",", ".")) if str(x or "").strip() else None
+    out = []
+    for r in rows:
+        if not (r.get("είδος") or "").strip():
+            continue
+        a, b = r["από"].strip(), r["έως"].strip()
+        days = (datetime.strptime(b, "%d/%m/%Y") - datetime.strptime(a, "%d/%m/%Y")).days + 1
+        kind = "gas" if r["είδος"].strip().lower().startswith(("α", "a", "g")) else "electricity"
+        out.append({"type": kind, "provider": "από bills.csv", "reader": "με το χέρι", "period_start": a, "period_end": b,
+                    "days": days, "kwh": f(r["kWh"]), "total": f(r["σύνολο_€"]), "supply_total": f(r.get("προμήθεια_€")),
+                    "municipal_total": f(r.get("δήμος_€")), "ert": f(r.get("ερτ_€"))})
+    return out
+
+
 def load(data_dir):
     d = Path(data_dir)
     j = lambda n: json.loads((d / n).read_text(encoding="utf-8")) if (d / n).exists() else None
-    return j("profile.json"), j("offers.json"), j("bills.json") or []
+    return j("profile.json"), j("offers.json"), (j("bills.json") or []) + load_csv(d / "bills.csv")
 
 
 def municipal_per_day(profile, bills):
     """Δήμος + ΕΡΤ ανά ημέρα: από τους λογαριασμούς αν υπάρχουν, αλλιώς από το profile."""
-    el = [b for b in bills if b["type"] == "electricity" and b.get("municipal_total") is not None]
+    el = [b for b in bills if b["type"] == "electricity" and b.get("municipal_total") is not None and b.get("days")]
     if el:
         return sum(b["municipal_total"] + (b.get("ert") or 0) for b in el) / sum(b["days"] for b in el)
     return profile["electricity"]["municipal_and_ert_per_month"] / 30
@@ -97,6 +122,9 @@ def check(profile, bills, mpd):
     print("Έλεγχος τύπου πάνω στους πραγματικούς λογαριασμούς (η χρέωση προμήθειας παίρνεται από τον λογαριασμό):\n")
     print(f"{'είδος':8s} {'περίοδος':23s} {'kWh':>8s} {'πραγματικό':>11s} {'τύπος':>8s} {'διαφορά':>8s}")
     for b in bills:
+        if b.get("supply_total") is None or b.get("kwh") is None:
+            print(f"{'-':8s} {b['period_start']}-{b['period_end']}   (παραλείπεται: λείπει η χρέωση προμήθειας)")
+            continue
         if b["type"] == "electricity":
             model = el_bill(b["kwh"], b["supply_total"], b["days"], profile, mpd) - (b.get("subsidy") or 0)
         else:
@@ -107,6 +135,10 @@ def check(profile, bills, mpd):
 
 
 def main():
+    try:  # σωστά ελληνικά και σύμβολα και στα Windows
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
     a = sys.argv[1:]
     data = os.environ.get("ENERGY_DATA", str(HERE / "example"))
     if a[:1] == ["--data"]:

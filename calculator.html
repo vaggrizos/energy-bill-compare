@@ -5,200 +5,231 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Πόσο θα πληρώνω; Υπολογιστής ρεύματος & αερίου</title>
 <style>
-  :root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--mute:#5b6577;--el:#f5a524;--gas:#2f7de1;--ok:#17a34a;--bad:#dc2626;--line:#e5e8ef}
+  :root{--bg:#f6f7fb;--card:#fff;--ink:#1d2433;--mute:#5b6577;--el:#f5a524;--gas:#2f7de1;--ok:#17a34a;--line:#e5e8ef}
   *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
-  header{background:linear-gradient(120deg,#ffb020,#ff6a3d 45%,#2f7de1);color:#fff;padding:28px 20px 34px}
-  header h1{margin:0 0 6px;font-size:1.7rem}
-  header p{margin:0;opacity:.95;max-width:760px}
-  main{max-width:1240px;margin:-18px auto 40px;padding:0 14px}
-  .card{background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(20,30,60,.08);padding:18px 18px 14px;margin-bottom:16px}
-  .card h2{margin:0 0 4px;font-size:1.2rem;display:flex;gap:8px;align-items:center}
-  .hint{color:var(--mute);font-size:.92rem;margin:0 0 12px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
-  label{font-size:.9rem;color:var(--mute);display:block}
-  input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:1rem;margin-top:3px}
-  input:focus{outline:2px solid #ffcf7a;border-color:#f5a524}
-  table{width:100%;border-collapse:collapse;font-size:.93rem}
-  th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
-  th{color:var(--mute);font-weight:600;font-size:.82rem}
-  td input{margin:0;padding:5px 7px;font-size:.92rem}
-  td:first-child input{min-width:210px}
-  .scroll{overflow-x:auto}
-  td.num,th.num{text-align:right;white-space:nowrap}
-  .bar{height:10px;border-radius:6px;background:var(--el);min-width:4px}
-  .gasbar{background:var(--gas)}
-  .best{background:#ecfdf3}
-  .best td:first-child{white-space:nowrap}
-  .best td:first-child::before{content:"🏆 "}
-  .save{color:var(--ok);font-weight:600}
-  .more{color:var(--bad)}
-  button{border:0;border-radius:8px;padding:7px 12px;font-size:.92rem;cursor:pointer;background:#eef1f7}
-  button.primary{background:var(--el);color:#222;font-weight:600}
-  button.gasbtn{background:var(--gas);color:#fff;font-weight:600}
-  .x{background:none;color:var(--mute);font-size:1.1rem;padding:2px 6px}
-  .pill{display:inline-block;font-size:.75rem;padding:1px 7px;border-radius:99px;background:#eef1f7;color:var(--mute)}
-  .total{font-size:1.05rem;margin-top:10px}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;font-size:17px}
+  header{background:linear-gradient(120deg,#ffb020,#ff6a3d 45%,#2f7de1);color:#fff;padding:26px 20px 40px;text-align:center}
+  header h1{margin:0 0 6px;font-size:1.9rem}
+  header p{margin:0 auto;max-width:640px;opacity:.95}
+  main{max-width:880px;margin:-24px auto 40px;padding:0 14px}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 2px 12px rgba(20,30,60,.08);padding:20px;margin-bottom:16px}
+  .step{display:flex;gap:12px;align-items:center;margin:0 0 6px}
+  .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--el);color:#222;font-weight:700;display:grid;place-items:center}
+  .step h2{margin:0;font-size:1.25rem}
+  .hint{color:var(--mute);font-size:.95rem;margin:0 0 14px}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px 16px}
+  label{display:block;font-weight:600}
+  label small{display:block;font-weight:400;color:var(--mute);font-size:.85rem}
+  input{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:1.05rem;margin-top:4px}
+  input:focus{outline:2px solid #ffcf7a;border-color:var(--el)}
+  .big input{font-size:1.4rem;font-weight:700}
+  .two{grid-template-columns:1fr 1fr}
+  @media(max-width:560px){.two{grid-template-columns:1fr}}
+  details{margin-top:12px}
+  summary{cursor:pointer;color:var(--gas);font-weight:600}
+  #result{border:3px solid var(--ok);background:#f0fdf4}
+  #result h2{margin:0 0 8px;color:#166534}
+  .res{font-size:1.15rem;margin:8px 0}
+  .res b{font-size:1.25rem}
+  .save{color:var(--ok);font-weight:800}
+  .offer{display:grid;grid-template-columns:1fr 92px 82px 130px 30px;gap:8px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}
+  .offer.head{font-size:.8rem;color:var(--mute);font-weight:600;border:0;padding-bottom:0}
+  .offer input{padding:7px 9px;font-size:.95rem;margin:0}
+  .offer .pay{text-align:right;font-weight:700}
+  .offer .pay small{display:block;font-weight:400;color:var(--mute);font-size:.8rem}
+  .offer .bar{grid-column:1/-1;height:8px;border-radius:6px;background:var(--el);margin-top:-2px}
+  .gas .offer .bar{background:var(--gas)}
+  .offer.best{background:#ecfdf3;border-radius:10px}
+  .offer.best .pay::before{content:"🏆 "}
+  .tier{display:none;grid-column:1/-1;font-size:.85rem;color:var(--mute);gap:8px;align-items:center}
+  .showtiers .tier{display:flex}
+  .tier input{width:90px}
+  .x{background:none;border:0;color:var(--mute);font-size:1.1rem;cursor:pointer}
+  button.add{border:0;border-radius:10px;padding:9px 14px;font-size:.95rem;cursor:pointer;background:var(--el);font-weight:700;margin-top:10px}
+  .gas button.add{background:var(--gas);color:#fff}
+  .chk{font-weight:400;display:flex;gap:6px;align-items:center;margin-top:10px;font-size:.92rem;color:var(--mute)}
+  .chk input{width:auto;margin:0}
   footer{color:var(--mute);font-size:.85rem;text-align:center;padding:10px}
-  details summary{cursor:pointer;color:var(--mute)}
+  @media(max-width:560px){.offer{grid-template-columns:1fr 70px 64px 100px 24px}}
 </style>
 </head>
 <body>
 <header>
   <h1>⚡🔥 Πόσο θα πληρώνω;</h1>
-  <p>Γράψτε πόσο καταναλώνετε και δείτε <b>το τελικό ποσό του λογαριασμού</b> για κάθε πρόγραμμα, με πάγιο, δίκτυο, ΕΤΜΕΑΡ, ΥΚΩ, Δήμο, ΕΡΤ, φόρους και ΦΠΑ. Δουλεύει στον υπολογιστή σας και δεν στέλνει τίποτα πουθενά.</p>
+  <p>Τρία απλά βήματα. Θα δείτε <b>πόσα θα πληρώνετε στ' αλήθεια</b> με κάθε πρόγραμμα, με όλες τις χρεώσεις και τον ΦΠΑ, και <b>πόσα γλιτώνετε</b>.</p>
 </header>
 <main>
 
 <div class="card">
-  <h2>1️⃣ Η κατανάλωσή σας</h2>
-  <p class="hint">Τα βρίσκετε στον λογαριασμό. Αν δεν τα ξέρετε, αφήστε τα έτοιμα νούμερα.</p>
-  <div class="grid">
-    <div><label>⚡ Ρεύμα σε κανονικό μήνα (kWh)<input id="kwh" type="number" value="200" min="0"></label></div>
-    <div><label>⚡ Ρεύμα στον πιο «βαρύ» μήνα (kWh)<input id="kwhMax" type="number" value="300" min="0"></label></div>
-    <div><label>🔌 Ισχύς παροχής (kVA), συνήθως 8 ή 12<input id="kva" type="number" value="8" min="1"></label></div>
-    <div><label>🏛️ Δήμος + ΕΡΤ τον μήνα (€)<input id="muni" type="number" value="14" step="0.1" min="0"></label></div>
-    <div><label>🔥 Αέριο τον χρόνο (kWh), 0 αν δεν έχετε<input id="gasYear" type="number" value="6500" min="0"></label></div>
+  <div class="step"><span class="num">1</span><h2>Πόσο καταναλώνετε;</h2></div>
+  <p class="hint">Κοιτάξτε έναν πρόσφατο λογαριασμό ρεύματος, στο «Ενέργεια που καταναλώθηκε» ή «Κατανάλωση».</p>
+  <div class="row">
+    <label class="big">⚡ Ρεύμα τον μήνα
+      <small>σε κιλοβατώρες (kWh), π.χ. 200</small>
+      <input id="kwh" type="number" value="200" min="0" inputmode="numeric"></label>
+    <label class="big">🔥 Φυσικό αέριο τον χρόνο
+      <small>σε kWh. Αν δεν έχετε αέριο, γράψτε 0</small>
+      <input id="gasYear" type="number" value="6500" min="0" inputmode="numeric"></label>
+  </div>
+  <details><summary>⚙️ Περισσότερες ρυθμίσεις (προαιρετικό, για μεγαλύτερη ακρίβεια)</summary>
+    <div class="row" style="margin-top:10px">
+      <label>Ο πιο «βαρύς» μήνας σας (kWh)<small>π.χ. καλοκαίρι με κλιματιστικό</small><input id="kwhMax" type="number" value="300"></label>
+      <label>Ισχύς παροχής (kVA)<small>στον λογαριασμό, συνήθως 8 ή 12</small><input id="kva" type="number" value="8"></label>
+      <label>Δήμος + ΕΡΤ τον μήνα (€)<small>«Χρεώσεις Δήμου» + «Τέλος ΕΡΤ»</small><input id="muni" type="number" value="14" step="0.1"></label>
+    </div>
+  </details>
+</div>
+
+<div class="card">
+  <div class="step"><span class="num">2</span><h2>Τι πληρώνετε σήμερα; <span style="font-weight:400;color:var(--mute);font-size:.95rem">(προαιρετικό)</span></h2></div>
+  <p class="hint">Για να δείτε πόσα γλιτώνετε. Στον λογαριασμό, στη γραμμή «Χρέωση Προμήθειας», βρίσκετε την τιμή ανά kWh, π.χ. «212 kWh × 0,31974 €/kWh».</p>
+  <div class="row two">
+    <label>⚡ Τιμή ρεύματος σήμερα (€/kWh)<small>π.χ. 0.32. Με τελεία, όχι κόμμα</small><input id="curEl" type="number" step="0.001" value="0.32"></label>
+    <label>⚡ Πάγιο ρεύματος σήμερα (€/μήνα)<small>αν δεν έχει, αφήστε 0</small><input id="curElFix" type="number" step="0.1" value="0"></label>
+    <label>🔥 Τιμή αερίου σήμερα (€/kWh)<small>η τελική, μετά από εκπτώσεις</small><input id="curGas" type="number" step="0.001" value="0.109"></label>
+    <label>🔥 Πάγιο αερίου σήμερα (€/μήνα)<small>αν δεν έχει, αφήστε 0</small><input id="curGasFix" type="number" step="0.1" value="4.3"></label>
   </div>
 </div>
 
-<div class="card">
-  <h2>2️⃣ ⚡ Προγράμματα ρεύματος</h2>
-  <p class="hint">Αλλάξτε ή προσθέστε όποιο πρόγραμμα είδατε. Η <b>τιμή</b> είναι σε €/kWh, π.χ. 0.139. Για κλιμακωτή τιμή, συμπληρώστε και το «πάνω από» και το όριο kWh.</p>
-  <div class="scroll"><table id="elTable"><thead><tr>
-    <th>Πρόγραμμα</th><th class="num">Τιμή €/kWh</th><th class="num">Πάγιο €/μήνα</th><th class="num">Τιμή πάνω από όριο</th><th class="num">Όριο kWh</th>
-    <th class="num">Κανονικός μήνας</th><th class="num">Βαρύς μήνας</th><th class="num">Χρόνος</th><th style="width:18%"></th><th></th></tr></thead><tbody></tbody></table></div>
-  <p><button class="primary" onclick="addRow('el')">➕ Προσθήκη προγράμματος ρεύματος</button></p>
+<div class="card" id="result"></div>
+
+<div class="card" id="elCard">
+  <div class="step"><span class="num">3</span><h2>⚡ Προσφορές ρεύματος</h2></div>
+  <p class="hint">Έχουμε βάλει ενδεικτικές προσφορές. <b>Αλλάξτε τιμή ή πάγιο</b> αν βλέπετε άλλα, ή <b>προσθέστε</b> όποια προσφορά βρήκατε.</p>
+  <div class="offer head"><span>Πρόγραμμα</span><span>Τιμή €/kWh</span><span>Πάγιο €</span><span style="text-align:right">Θα πληρώνετε</span><span></span></div>
+  <div id="elList"></div>
+  <label class="chk"><input type="checkbox" id="tiers"> Η τιμή αλλάζει πάνω από κάποιες kWh (κλιμακωτή τιμή)</label>
+  <button class="add" onclick="addOffer('el')">➕ Προσθήκη προσφοράς ρεύματος</button>
+</div>
+
+<div class="card gas" id="gasCard">
+  <div class="step"><span class="num" style="background:var(--gas);color:#fff">3</span><h2>🔥 Προσφορές φυσικού αερίου</h2></div>
+  <p class="hint">Η τιμή είναι η <b>τελική</b>, μετά από εκπτώσεις ή «δωρεάν ποσότητα».</p>
+  <div class="offer head"><span>Πρόγραμμα</span><span>Τιμή €/kWh</span><span>Πάγιο €</span><span style="text-align:right">Θα πληρώνετε</span><span></span></div>
+  <div id="gasList"></div>
+  <button class="add" onclick="addOffer('gas')">➕ Προσθήκη προσφοράς αερίου</button>
 </div>
 
 <div class="card">
-  <h2>3️⃣ 🔥 Προγράμματα φυσικού αερίου</h2>
-  <p class="hint">Η <b>τιμή</b> είναι η τελική, μετά από εκπτώσεις ή «δωρεάν ποσότητα». Τσεκάρετε «όχι καλοκαίρι» αν το πάγιο δεν χρεώνεται Ιούνιο–Αύγουστο.</p>
-  <div class="scroll"><table id="gasTable"><thead><tr>
-    <th>Πρόγραμμα</th><th class="num">Τιμή €/kWh</th><th class="num">Πάγιο €/μήνα</th><th class="num">Όχι καλοκαίρι</th>
-    <th class="num">Ιανουάριος</th><th class="num">Χρόνος</th><th style="width:22%"></th><th></th></tr></thead><tbody></tbody></table></div>
-  <p><button class="gasbtn" onclick="addRow('gas')">➕ Προσθήκη προγράμματος αερίου</button></p>
-</div>
-
-<div class="card" id="summary"></div>
-
-<div class="card">
-  <details><summary>ℹ️ Πώς υπολογίζεται;</summary>
-  <p class="hint">Οι χρεώσεις δικτύου, ΕΤΜΕΑΡ και ΥΚΩ ορίζονται από τη ΡΑΑΕΥ και είναι ίδιες σε όλους τους παρόχους. Οι τιμές είναι του 2026 και έχουν ελεγχθεί σε πραγματικούς λογαριασμούς, με διαφορά λίγων λεπτών. Ο πάροχος αλλάζει μόνο την τιμή ανά kWh και το πάγιο. Το αέριο κατανέμεται στους μήνες με τυπική χειμερινή καμπύλη. <b>Πριν υπογράψετε, επιβεβαιώστε πάντα την τιμή, το πάγιο, τη διάρκεια και τη ρήτρα αποχώρησης στον πάροχο.</b></p></details>
+  <details><summary>ℹ️ Πώς υπολογίζεται; Είναι σωστό;</summary>
+  <p class="hint">Στο ποσό μπαίνουν όλες οι χρεώσεις του λογαριασμού: προμήθεια και πάγιο του παρόχου, δίκτυο (ΔΕΔΔΗΕ/ΑΔΜΗΕ ή Enaon/ΔΕΣΦΑ), ΕΤΜΕΑΡ, ΥΚΩ, ΕΦΚ, Δήμος, ΕΡΤ και ΦΠΑ 6%. Οι χρεώσεις δικτύου τις ορίζει η ΡΑΑΕΥ και είναι ίδιες σε όλους τους παρόχους, με τιμές 2026. Ο υπολογισμός ελέγχθηκε σε πραγματικούς λογαριασμούς και βγάζει το ίδιο ποσό, με διαφορά λίγων λεπτών. Το ετήσιο ρεύμα υπολογίζεται με 10 κανονικούς και 2 «βαρείς» μήνες. Το αέριο μοιράζεται στους μήνες όπως σε ένα τυπικό σπίτι: πολύ τον χειμώνα, σχεδόν καθόλου το καλοκαίρι.<br><br>
+  <b>Οι προσφορές είναι ενδεικτικές (Δεκέμβριος 2026). Πριν υπογράψετε, ρωτήστε τον πάροχο για την τιμή, το πάγιο, τη διάρκεια και τη ρήτρα αποχώρησης.</b></p></details>
 </div>
 </main>
-<footer>Ενδεικτικές τιμές Δεκεμβρίου 2026 · Δεν αποτελεί οικονομική συμβουλή · Ανοιχτός κώδικας</footer>
+<footer>Δουλεύει στον υπολογιστή σας και δεν στέλνει τίποτα στο internet · Δεν αποτελεί οικονομική συμβουλή</footer>
 
 <script>
 // Ίδιοι τύποι με το calc.py
 const EL = {net: 6.766, perKwh: 0.01151 + 0.00349 + 0.017 + 0.0069, efk: 0.0022, vat: 0.06};
 const GAS = {perKwh: 0.0021 + 0.0160903, cap: 0.93814, capKwhH: 24, efk: 0.00108 + 0.00051, vat: 0.06};
 const DAYS = [31,28,31,30,31,30,31,31,30,31,30,31];
-const GAS_SHAPE = [1300,1100,850,450,150,0,0,0,50,400,800,1150]; // τυπική κατανομή ανά μήνα
+const GAS_SHAPE = [1300,1100,850,450,150,0,0,0,50,400,800,1150];
 
+// [όνομα, τιμή, πάγιο, τιμή πάνω από όριο, όριο kWh]
 const EL_OFFERS = [
-  ["ΔΕΗ myHome Online (12μ)", 0.139, 5],
-  ["ΗΡΩΝ Blue Zone More Home (24μ)", 0.139, 12.9, 0.189, 200],
-  ["ΗΡΩΝ Blue Zone Home (12μ)", 0.149, 14.9, 0.199, 200],
-  ["nrg fixed smart 24M", 0.139, 12.9, 0.189, 200],
-  ["Enerwave σταθερό (24μ)", 0.149, 9.9],
-  ["Elin Power On! Home Blue (12μ)", 0.1599, 8.9],
-  ["Volton Blue Flat 24", 0.159, 13.9],
-  ["Κυμαινόμενο, τιμή χειμώνα ~0,32 €", 0.32, 0],
+  ["ΔΕΗ myHome Online · 12 μήνες", 0.139, 5],
+  ["ΗΡΩΝ Blue Zone More · 24 μήνες", 0.139, 12.9, 0.189, 200],
+  ["ΗΡΩΝ Blue Zone Home · 12 μήνες", 0.149, 14.9, 0.199, 200],
+  ["nrg fixed smart · 24 μήνες", 0.139, 12.9, 0.189, 200],
+  ["Enerwave σταθερό · 24 μήνες", 0.149, 9.9],
+  ["Elin Power On! Blue · 12 μήνες", 0.1599, 8.9],
+  ["Volton Blue Flat · 24 μήνες", 0.159, 13.9],
 ];
+// [όνομα, τιμή, πάγιο]
 const GAS_OFFERS = [
-  ["Enerwave σταθερό (24μ, με ρεύμα Enerwave)", 0.051, 13.9, false],
-  ["ΗΡΩΝ Gas Blue More Home (24μ)", 0.056, 14.9, false],
-  ["nrg fixed GAS 24M", 0.056, 14.9, false],
-  ["Zenith Gas Home Steady 12M", 0.059, 14.9, false],
-  ["ΔΕΗ myHome GasControl (18μ, χωρίς ρήτρα)", 0.0649, 14.9, false],
-  ["ΗΡΩΝ Gas Max Home (κυμαινόμενο, Δεκ.)", 0.10927, 4.3, true],
+  ["Enerwave σταθερό · 24 μήνες (θέλει και ρεύμα Enerwave)", 0.051, 13.9],
+  ["ΗΡΩΝ Gas Blue More · 24 μήνες", 0.056, 14.9],
+  ["nrg fixed GAS · 24 μήνες", 0.056, 14.9],
+  ["Zenith Gas Home Steady · 12 μήνες", 0.059, 14.9],
+  ["ΔΕΗ myHome GasControl · 18 μήνες, χωρίς ρήτρα", 0.0649, 14.9],
 ];
 
 const $ = id => document.getElementById(id);
-const v = id => parseFloat($(id).value) || 0;
-const eur = x => x.toLocaleString("el-GR", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
-const eur0 = x => Math.round(x).toLocaleString("el-GR") + " €";
+const v = id => parseFloat(String($(id).value).replace(",", ".")) || 0;
+const eur = x => Math.round(x).toLocaleString("el-GR") + " €";
 
-function elBill(kwh, supply, days) {
-  const reg = EL.net * v("kva") * days / 365 + EL.perKwh * kwh;
-  const special = 0.005 * (supply + reg - 3.5);
-  return (supply + reg + EL.efk * kwh) * (1 + EL.vat) + special + v("muni") * days / 30;
+function elBill(kwh, supply) {
+  const reg = EL.net * v("kva") * 30 / 365 + EL.perKwh * kwh;
+  return (supply + reg + EL.efk * kwh) * (1 + EL.vat) + 0.005 * (supply + reg - 3.5) + v("muni");
 }
 function elSupply(kwh, p, f, above, limit) {
-  if (above && limit) return Math.min(kwh, limit) * p + Math.max(kwh - limit, 0) * above + f;
-  return kwh * p + f;
+  return (above && limit) ? Math.min(kwh, limit) * p + Math.max(kwh - limit, 0) * above + f : kwh * p + f;
 }
-function gasBill(kwh, supply, days) {
-  const reg = GAS.perKwh * kwh + GAS.capKwhH * GAS.cap * days / 365;
-  return (supply + reg + GAS.efk * kwh + 0.01) * (1 + GAS.vat);
+function elYear(p, f, above, limit) {  // 10 κανονικοί μήνες + 2 «βαρείς»
+  const k = v("kwh"), km = v("kwhMax") || k;
+  return 10 * elBill(k, elSupply(k, p, f, above, limit)) + 2 * elBill(km, elSupply(km, p, f, above, limit));
 }
-function gasMonths() {
-  const s = GAS_SHAPE.reduce((a, b) => a + b, 0);
-  return GAS_SHAPE.map(x => x * v("gasYear") / s);
+function gasYear(p, f, noSummer) {
+  const s = GAS_SHAPE.reduce((a, b) => a + b, 0), total = v("gasYear");
+  if (!total) return 0;
+  return GAS_SHAPE.reduce((acc, x, i) => {
+    const kwh = x * total / s, fix = (noSummer && i >= 5 && i <= 7) ? 0 : f;
+    const reg = GAS.perKwh * kwh + GAS.capKwhH * GAS.cap * DAYS[i] / 365;
+    return acc + (kwh * p + fix + reg + GAS.efk * kwh + 0.01) * (1 + GAS.vat);
+  }, 0);
 }
 
-function addRow(kind, d = []) {
-  const tb = document.querySelector(kind === "el" ? "#elTable tbody" : "#gasTable tbody");
-  const tr = document.createElement("tr");
-  const inp = (val, w, type = "number") => `<td class="num"><input type="${type}" step="0.001" value="${val ?? ""}" style="width:${w}px"></td>`;
-  if (kind === "el") {
-    tr.innerHTML = `<td><input type="text" value="${d[0] ?? "Νέο πρόγραμμα"}"></td>` + inp(d[1] ?? 0.15, 80) + inp(d[2] ?? 5, 70) + inp(d[3], 80) + inp(d[4], 70)
-      + `<td class="num r1"></td><td class="num r2"></td><td class="num r3"></td><td><div class="bar"></div></td><td><button class="x" title="Διαγραφή">✖</button></td>`;
-  } else {
-    tr.innerHTML = `<td><input type="text" value="${d[0] ?? "Νέο πρόγραμμα"}"></td>` + inp(d[1] ?? 0.07, 80) + inp(d[2] ?? 10, 70)
-      + `<td class="num"><input type="checkbox" ${d[3] ? "checked" : ""} style="width:auto"></td>`
-      + `<td class="num r1"></td><td class="num r2"></td><td><div class="bar gasbar"></div></td><td><button class="x" title="Διαγραφή">✖</button></td>`;
-  }
-  tr.querySelector(".x").onclick = () => { tr.remove(); calc(); };
-  tr.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
-  tb.appendChild(tr);
+function addOffer(kind, d = []) {
+  const box = $(kind === "el" ? "elList" : "gasList");
+  const row = document.createElement("div");
+  row.className = "offer";
+  const n = x => x ?? "";
+  row.innerHTML = `<input value="${n(d[0]) || "Νέα προσφορά"}" aria-label="Όνομα">`
+    + `<input type="number" step="0.001" value="${n(d[1]) || 0.15}" aria-label="Τιμή">`
+    + `<input type="number" step="0.1" value="${n(d[2]) || 0}" aria-label="Πάγιο">`
+    + `<div class="pay"></div><button class="x" title="Διαγραφή">✖</button>`
+    + (kind === "el" ? `<div class="tier">Πάνω από <input type="number" value="${n(d[4])}" placeholder="kWh"> kWh, τιμή <input type="number" step="0.001" value="${n(d[3])}" placeholder="€/kWh"> €/kWh</div>` : "")
+    + `<div class="bar"></div>`;
+  row.querySelector(".x").onclick = () => { row.remove(); calc(); };
+  row.querySelectorAll("input").forEach(i => i.addEventListener("input", calc));
+  box.appendChild(row);
   calc();
 }
 
+function readOffers(kind) {
+  return [...$(kind === "el" ? "elList" : "gasList").children].map(row => {
+    const i = row.querySelectorAll("input"), num = k => parseFloat(String(i[k]?.value ?? "").replace(",", ".")) || 0;
+    const o = {row, name: i[0].value, p: num(1), f: num(2)};
+    if (kind === "el") { o.limit = num(3); o.above = num(4); o.y = elYear(o.p, o.f, o.above, o.limit); }
+    else o.y = gasYear(o.p, o.f, false);
+    return o;
+  });
+}
+function paint(list) {
+  if (!list.length) return null;
+  const min = Math.min(...list.map(o => o.y)), max = Math.max(...list.map(o => o.y));
+  list.forEach(o => {
+    o.row.querySelector(".pay").innerHTML = `${eur(o.y / 12)}<small>τον μήνα · ${eur(o.y)}/χρόνο</small>`;
+    o.row.classList.toggle("best", o.y === min);
+    o.row.querySelector(".bar").style.width = (100 * o.y / max).toFixed(0) + "%";
+  });
+  return list.find(o => o.y === min);
+}
+
 function calc() {
-  const kwh = v("kwh"), kmax = v("kwhMax");
-  const elRows = [...document.querySelectorAll("#elTable tbody tr")];
-  let elRes = elRows.map(tr => {
-    const i = tr.querySelectorAll("input");
-    const [p, f, ab, lim] = [1, 2, 3, 4].map(k => parseFloat(i[k].value) || 0);
-    const m = elBill(kwh, elSupply(kwh, p, f, ab, lim), 30);
-    const mx = elBill(kmax, elSupply(kmax, p, f, ab, lim), 30);
-    return {tr, name: i[0].value, m, mx, y: m * 12};
-  });
-  const gm = gasMonths();
-  const gasRows = [...document.querySelectorAll("#gasTable tbody tr")];
-  let gasRes = gasRows.map(tr => {
-    const i = tr.querySelectorAll("input");
-    const p = parseFloat(i[1].value) || 0, f = parseFloat(i[2].value) || 0, ns = i[3].checked;
-    const y = gm.reduce((a, k, idx) => a + gasBill(k, k * p + ((ns && idx >= 5 && idx <= 7) ? 0 : f), DAYS[idx]), 0);
-    return {tr, name: i[0].value, jan: gasBill(gm[0], gm[0] * p + f, 31), y};
-  });
-  paint(elRes, r => r.y, (r) => { r.tr.querySelector(".r1").textContent = eur(r.m); r.tr.querySelector(".r2").textContent = eur(r.mx); r.tr.querySelector(".r3").textContent = eur0(r.y); });
-  paint(gasRes, r => r.y, (r) => { r.tr.querySelector(".r1").textContent = eur(r.jan); r.tr.querySelector(".r2").textContent = eur0(r.y); });
-
-  const be = elRes.length ? elRes.reduce((a, b) => a.y < b.y ? a : b) : null;
-  const we = elRes.length ? elRes.reduce((a, b) => a.y > b.y ? a : b) : null;
-  const bg = gasRes.length && v("gasYear") > 0 ? gasRes.reduce((a, b) => a.y < b.y ? a : b) : null;
-  let h = `<h2>🏆 Το φθηνότερο για εσάς</h2>`;
-  if (be) h += `<p class="total">⚡ Ρεύμα: <b>${be.name}</b>, περίπου <b>${eur(be.m)}</b> τον μήνα (<b>${eur0(be.y)}</b> τον χρόνο). Σε σχέση με το ακριβότερο της λίστας γλιτώνετε <span class="save">${eur0(we.y - be.y)} τον χρόνο</span>.</p>`;
-  if (bg) h += `<p class="total">🔥 Αέριο: <b>${bg.name}</b>, περίπου <b>${eur0(bg.y)}</b> τον χρόνο.</p>`;
-  if (be && bg) h += `<p class="total">💶 Σύνολο και για τα δύο: <b>${eur0(be.y + bg.y)}</b> τον χρόνο.</p>`;
-  $("summary").innerHTML = h;
-}
-function paint(rows, key, fill) {
-  if (!rows.length) return;
-  const max = Math.max(...rows.map(key)), min = Math.min(...rows.map(key));
-  rows.forEach(r => {
-    fill(r);
-    r.tr.classList.toggle("best", key(r) === min);
-    r.tr.querySelector(".bar").style.width = (100 * key(r) / max).toFixed(0) + "%";
-  });
+  const be = paint(readOffers("el"));
+  const hasGas = v("gasYear") > 0;
+  $("gasCard").style.display = hasGas ? "" : "none";
+  const bg = hasGas ? paint(readOffers("gas")) : null;
+  const curE = elYear(v("curEl"), v("curElFix")), curG = hasGas ? gasYear(v("curGas"), v("curGasFix"), true) : 0;
+  let h = `<h2>✅ Το αποτέλεσμα</h2>`;
+  if (be) {
+    h += `<p class="res">⚡ Φθηνότερο ρεύμα: <b>${be.name}</b><br>Θα πληρώνετε περίπου <b>${eur(be.y / 12)} τον μήνα</b>`;
+    if (v("curEl")) h += `, αντί για ${eur(curE / 12)} σήμερα. ` + (curE > be.y ? `<span class="save">Γλιτώνετε ${eur(curE - be.y)} τον χρόνο!</span>` : `Το σημερινό σας είναι ήδη καλό 👍`);
+    h += `</p>`;
+  }
+  if (bg) {
+    h += `<p class="res">🔥 Φθηνότερο αέριο: <b>${bg.name}</b><br>Περίπου <b>${eur(bg.y)} τον χρόνο</b>`;
+    if (v("curGas")) h += `, αντί για ${eur(curG)} σήμερα. ` + (curG > bg.y ? `<span class="save">Γλιτώνετε ${eur(curG - bg.y)} τον χρόνο!</span>` : `Το σημερινό σας είναι ήδη καλό 👍`);
+    h += `</p>`;
+  }
+  $("result").innerHTML = h;
 }
 
-["kwh", "kwhMax", "kva", "muni", "gasYear"].forEach(id => $(id).addEventListener("input", calc));
-EL_OFFERS.forEach(o => addRow("el", o));
-GAS_OFFERS.forEach(o => addRow("gas", o));
+$("tiers").addEventListener("change", e => $("elCard").classList.toggle("showtiers", e.target.checked));
+["kwh", "kwhMax", "kva", "muni", "gasYear", "curEl", "curElFix", "curGas", "curGasFix"].forEach(id => $(id).addEventListener("input", calc));
+EL_OFFERS.forEach(o => addOffer("el", o));
+GAS_OFFERS.forEach(o => addOffer("gas", o));
 </script>
 </body>
 </html>
