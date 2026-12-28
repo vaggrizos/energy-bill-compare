@@ -1,16 +1,17 @@
 # Στέλνει email όταν η αναφορά βρει ευκαιρία.
 # Πώς: αν η πρώτη γραμμή του reports/LATEST.md αρχίζει με «ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ», ανοίγει ένα issue
-# σε αυτό το repo. Το GitHub στέλνει το issue με email στον ιδιοκτήτη του repo.
+# σε αυτό το repo με την «κάρτα» reports/ALERT.md (ή την αναφορά, αν δεν υπάρχει κάρτα).
+# Το GitHub στέλνει το issue με email (και ειδοποίηση στο κινητό, με την εφαρμογή GitHub).
 # Δεν χρειάζεται κωδικός ή ρύθμιση email.
 name: Ειδοποίηση για προσφορά
 
 on:
   push:
-    paths: ["reports/LATEST.md"]
+    paths: ["reports/LATEST.md", "reports/ALERT.md"]
   workflow_dispatch:
     inputs:
       test:
-        description: "Δοκιμαστικό email (χωρίς να έχει βρεθεί προσφορά)"
+        description: "Δοκιμαστικό email με παράδειγμα κάρτας (.github/alert-test.md)"
         type: boolean
         default: true
 
@@ -21,6 +22,7 @@ permissions:
 jobs:
   alert:
     runs-on: ubuntu-latest
+    concurrency: alert
     steps:
       - uses: actions/checkout@v4
       - name: Έλεγχος και ειδοποίηση
@@ -29,15 +31,24 @@ jobs:
           OWNER: ${{ github.repository_owner }}
           TEST: ${{ inputs.test }}
         run: |
-          first=$(head -n 1 reports/LATEST.md)
+          first=$(head -n 1 reports/LATEST.md | tr -d '\r')
           if [ "$TEST" = "true" ]; then
-            title="🧪 Δοκιμή ειδοποίησης προσφορών"
-            printf 'Αν διαβάζετε αυτό το email, οι ειδοποιήσεις δουλεύουν. Μπορείτε να κλείσετε το issue.\n\n@%s\n' "$OWNER" > body.md
+            card=.github/alert-test.md
+            summary=$(head -n 1 "$card" | sed 's/^<!-- *//; s/ *-->$//')
+            title="🧪 ΔΟΚΙΜΗ · $summary"
           elif echo "$first" | grep -q '^ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ'; then
-            title="⚡🔥 Βρέθηκε προσφορά: $(echo "$first" | sed 's/^ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ *·* *//' | cut -c1-200)"
-            { printf '@%s βρέθηκε προσφορά που αξίζει να δείτε.\n\n' "$OWNER"; cat reports/LATEST.md; } > body.md
+            card=reports/ALERT.md
+            [ -f "$card" ] || card=reports/LATEST.md
+            summary=$(echo "$first" | sed 's/^ΕΙΔΟΠΟΙΗΣΗ: ΝΑΙ *·* *//')
+            title="⚡🔥 $summary"
+            # Ίδια ειδοποίηση ανοιχτή ήδη; Μην στείλεις δεύτερη.
+            if gh issue list --repo "$GITHUB_REPOSITORY" --state open --label προσφορά --json title -q '.[].title' | grep -qxF "$(echo "$title" | cut -c1-240)"; then
+              echo "Υπάρχει ήδη ανοιχτή ειδοποίηση: $title"; exit 0
+            fi
           else
             echo "Καμία ευκαιρία: $first"
             exit 0
           fi
-          gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body-file body.md
+          { grep -v '^<!--' "$card"; printf '\n---\n@%s · κλείστε αυτό το issue όταν το δείτε.\n' "$OWNER"; } > body.md
+          gh label create προσφορά --repo "$GITHUB_REPOSITORY" --color F5A524 --description "Ειδοποίηση για προσφορά" 2>/dev/null || true
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$(echo "$title" | cut -c1-240)" --label προσφορά --body-file body.md
