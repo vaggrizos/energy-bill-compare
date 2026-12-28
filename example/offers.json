@@ -1,0 +1,31 @@
+{
+  "as_of": "2026-12-28",
+  "note": "Τελευταίες γνωστές προσφορές. Η εργασία ενημερώνει αυτό το αρχείο σε κάθε έλεγχο. Οι τιμές ρεύματος είναι προμήθεια €/kWh (μετά την έκπτωση συνέπειας όπου υπάρχει), χωρίς ΦΠΑ. Όπου υπάρχει promo_months, η price/fixed ισχύει μόνο για τους πρώτους μήνες και μετά price_after/fixed_after. Πηγές: αποτελέσματα αναζήτησης (όχι απευθείας σελίδες παρόχων).",
+  "electricity": [
+    {"name": "ΔΕΗ myHome Online 12.26", "price": 0.139, "fixed": 5, "duration": "12μ, ρήτρα ~100->0 € (1 συγκριτικό, ανεπιβεβαίωτη)", "source": "worldenergynews/newmoney, Δεκ 2026· powerprice: ενεργοποίηση έως 31/12/2026"},
+    {"name": "Zenith Power Home Fixed Plus", "price": 0.119, "fixed": 5, "promo_months": 4, "price_after": 0.179, "fixed_after": 14.9, "duration": "12μ, ρήτρα (ποσό;)", "source": "zenith.gr μέσω αναζήτησης· τιμή μετά τους 4 μήνες από μεταπωλητές"},
+    {"name": "Zenith Power Home Fixed Protect 2.0", "price": 0.127, "fixed": 12.9, "promo_months": 4, "price_after": 0.177, "fixed_after": 12.9, "duration": "12μ, ρήτρα 236->51 € (1 πηγή)", "source": "zenith.gr μέσω αναζήτησης"},
+    {"name": "nrg fixed smart 24M", "price": 0.139, "fixed": 12.9, "price_above": 0.189, "tier_limit": 200, "duration": "24μ", "source": "selectra Δεκ 2026"},
+    {"name": "Enerwave (προσφορά πακέτου)", "price": 0.149, "fixed": 9.9, "duration": "24μ, ρήτρα 400 € -20 €/μήνα", "source": "προσφορά πελάτη"},
+    {"name": "ΗΡΩΝ Blue Zone More Home", "price": 0.139, "fixed": 12.9, "price_above": 0.189, "tier_limit": 200, "duration": "24μ", "source": "heron.gr 12/2026 (προηγούμενος έλεγχος)"},
+    {"name": "ΗΡΩΝ Blue Zone Home", "price": 0.149, "fixed": 14.9, "price_above": 0.199, "tier_limit": 200, "duration": "12μ", "source": "heron.gr 12/2026 (προηγούμενος έλεγχος)"},
+    {"name": "Volton Blue Flat 24", "price": 0.159, "fixed": 13.9, "duration": "24μ", "source": "selectra Δεκ 2026 (πάγιο από προηγούμενο έλεγχο)"},
+    {"name": "Volton Blue Flat 12M", "price": 0.175, "fixed": 14.9, "duration": "12μ, ρήτρα (ποσό;)", "source": "powerprice Δεκ 2026"},
+    {"name": "Elin Power On! Home Blue", "price": 0.1599, "fixed": 8.9, "duration": "12μ", "source": "selectra (πιθανόν παλιά τιμή)"},
+    {"name": "Eunice Home SECURE Start", "price": 0.15, "fixed": 8, "price_above": 0.21, "tier_limit": 150, "duration": "12μ, ρήτρα 275->0 €", "source": "Home Secure Start, συμβάσεις από 19/10/2026 (αναζήτηση 28/12)"},
+    {"name": "Protergia Value Balance 12M 2.0", "price": 0.154, "fixed": 14.9, "price_above": 0.249, "tier_limit": 150, "duration": "12μ, ρήτρα 240 € (μ1-3), 180 € (μ4-6)", "source": "selectra Δεκ 2026"},
+    {"name": "ΗΡΩΝ Happy Hour for All (κυμαινόμενο, Νοε 2026)", "price": 0.31974, "fixed": 0, "duration": "καμία", "source": "λογαριασμός ΗΡΩΝ Νοε 2026"}
+  ],
+  "gas": [
+    {"name": "Enerwave σταθερό (απαιτεί ρεύμα Enerwave)", "price": 0.051, "fixed": 13.9, "duration": "24μ", "source": "προσφορά πελάτη"},
+    {"name": "ΗΡΩΝ Gas Blue More Home", "price": 0.056, "fixed": 14.9, "duration": "24μ, ρήτρα ανεπιβεβαίωτη", "source": "heron.gr 12/2026"},
+    {"name": "nrg fixed GAS 24M", "price": 0.056, "fixed": 14.9, "duration": "24μ", "source": "selectra 10/12/2026"},
+    {"name": "Protergia Value Gas Sure 3.0 (με ρεύμα Protergia)", "price": 0.057, "fixed": 14.9, "duration": "12μ", "source": "selectra/αναζήτηση Δεκ 2026"},
+    {"name": "Zenith Gas Home Steady 12M (με ρεύμα Zenith)", "price": 0.059, "fixed": 14.9, "duration": "12μ, ρήτρα φθίνουσα ~118 € (1 πηγή)", "source": "zenith.gr μέσω αναζήτησης"},
+    {"name": "Zenith Gas Home Economy", "price": 0.069, "fixed": 14.9, "duration": "12μ", "source": "αναζήτηση 10/12/2026 (όροι ανεπιβεβαίωτοι)"},
+    {"name": "Φυσικό Αέριο ΕΕΕ σταθερό", "price": 0.065, "fixed": 14.9, "duration": "ανεπιβεβαίωτη", "source": "powerprice Δεκ 2026 (μέσω αναζήτησης)"},
+    {"name": "ΔΕΗ myHome GasControl", "price": 0.0649, "fixed": 14.9, "duration": "18μ, χωρίς ρήτρα", "source": "selectra 10/12/2026"},
+    {"name": "ΗΡΩΝ Gas Max Home (κυμαινόμενο, Δεκ 2026)", "price": 0.10927, "fixed": 4.3, "no_summer_fixed": true, "duration": "καμία", "source": "heron.gr 12/2026"},
+    {"name": "nrg prime GAS (κυμαινόμενο)", "price": 0.10614, "fixed": 5.5, "duration": "καμία", "source": "selectra 10/12/2026"}
+  ]
+}

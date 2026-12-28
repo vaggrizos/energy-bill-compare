@@ -1,0 +1,47 @@
+{
+ "note": "ΠΑΡΑΔΕΙΓΜΑ. Αντιγράψτε αυτόν τον φάκελο σε my_data και βάλτε τα δικά σας νούμερα.",
+ "electricity": {
+  "typical_kwh_per_month": 200,
+  "max_kwh_per_month": 300,
+  "kwh_by_month_jan_dec": [
+   220,
+   210,
+   200,
+   190,
+   150,
+   140,
+   230,
+   240,
+   220,
+   180,
+   200,
+   220
+  ],
+  "kva": 8,
+  "municipal_and_ert_per_month": 14.0,
+  "current_plan": "Κυμαινόμενο, ~0,30 €/kWh"
+ },
+ "gas": {
+  "kwh_by_month_jan_dec": [
+   1300,
+   1100,
+   850,
+   450,
+   150,
+   0,
+   0,
+   0,
+   50,
+   400,
+   800,
+   1150
+  ],
+  "capacity_kwh_h": 24,
+  "current_plan": "Κυμαινόμενο"
+ },
+ "preferences": {
+  "commitment": "Έως 12 μήνες ή χωρίς ρήτρα",
+  "provider": "Οποιοσδήποτε",
+  "strategy": "Κλείδωμα σταθερής τιμής όταν βρεθεί ευκαιρία"
+ }
+}

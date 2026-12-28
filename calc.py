@@ -1,0 +1,148 @@
+"""Υπολογίζει πόσο θα πληρώνετε με κάθε πρόγραμμα ρεύματος και αερίου, με ΟΛΕΣ τις χρεώσεις
+(ρυθμιζόμενες, Δήμος, ΕΡΤ, ΕΦΚ, ΦΠΑ 6%).
+
+Χρήση (ο φάκελος δεδομένων έχει profile.json, offers.json και προαιρετικά bills.json):
+    python calc.py                       # σύγκριση όλων των προσφορών (φάκελος: example)
+    python calc.py --data my_data        # το ίδιο με τα δικά σας δεδομένα
+    python calc.py --data my_data check  # έλεγχος: ο τύπος βγάζει τα ποσά των λογαριασμών σας;
+    python calc.py --data my_data el 0.139 5              # ρεύμα: τιμή €/kWh, πάγιο €/μήνα
+    python calc.py --data my_data el 0.139 12.9 0.189 200 # κλιμακωτό: τιμή, πάγιο, τιμή πάνω από όριο, όριο kWh
+    python calc.py --data my_data gas 0.056 14.9          # αέριο: τελική τιμή €/kWh, πάγιο €/μήνα
+    python calc.py --data my_data gas 0.10927 4.30 nosummer  # αέριο, χωρίς πάγιο Ιούνιο-Αύγουστο
+"""
+import json, os, sys
+from pathlib import Path
+
+HERE = Path(__file__).parent
+
+# Ρυθμιζόμενες χρεώσεις (ίδιες σε όλους τους παρόχους). Τιμές 2026, από λογαριασμούς ΗΡΩΝ.
+# Αν αλλάξουν (π.χ. ΥΚΩ από 1/1/2027), αλλάζετε μόνο εδώ.
+EL = {
+    "network_per_kva_year": 6.766,  # δίκτυο διανομής, €/kVA/έτος
+    "per_kwh": 0.01151 + 0.00349 + 0.017 + 0.0069,  # μεταφορά + διανομή + ΕΤΜΕΑΡ + ΥΚΩ (1η κλίμακα)
+    "efk_per_kwh": 0.0022,  # Ειδικός Φόρος Κατανάλωσης
+    "vat": 0.06,
+}
+GAS = {
+    "per_kwh": 0.0021 + 0.0160903,  # μεταφορά + διανομή Enaon
+    "capacity_rate": 0.93814,       # δυναμικότητα, € ανά kWh/h ανά έτος
+    "efk_per_kwh": 0.00108 + 0.00051,  # ΕΦΚ + ειδικό τέλος (κατά προσέγγιση)
+    "vat": 0.06,
+}
+DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+
+
+def load(data_dir):
+    d = Path(data_dir)
+    j = lambda n: json.loads((d / n).read_text(encoding="utf-8")) if (d / n).exists() else None
+    return j("profile.json"), j("offers.json"), j("bills.json") or []
+
+
+def municipal_per_day(profile, bills):
+    """Δήμος + ΕΡΤ ανά ημέρα: από τους λογαριασμούς αν υπάρχουν, αλλιώς από το profile."""
+    el = [b for b in bills if b["type"] == "electricity" and b.get("municipal_total") is not None]
+    if el:
+        return sum(b["municipal_total"] + (b.get("ert") or 0) for b in el) / sum(b["days"] for b in el)
+    return profile["electricity"]["municipal_and_ert_per_month"] / 30
+
+
+def el_bill(kwh, supply, days, profile, mpd):
+    """Λογαριασμός ρεύματος για «days» ημέρες, όταν η χρέωση προμήθειας (με πάγιο) είναι «supply» €."""
+    kva = profile["electricity"].get("kva", 8)
+    regulated = EL["network_per_kva_year"] * kva * days / 365 + EL["per_kwh"] * kwh
+    efk = EL["efk_per_kwh"] * kwh
+    special = 0.005 * (supply + regulated - 3.5)  # ειδικό τέλος 5‰
+    return (supply + regulated + efk) * (1 + EL["vat"]) + special + mpd * days
+
+
+def el_supply(kwh, price, fixed, price_above=None, tier_limit=None):
+    if price_above is not None and tier_limit is not None:
+        return min(kwh, tier_limit) * price + max(kwh - tier_limit, 0) * price_above + fixed
+    return kwh * price + fixed
+
+
+def gas_bill(kwh, supply, days, profile):
+    """Λογαριασμός αερίου για «days» ημέρες, όταν η χρέωση προμήθειας (με πάγιο, μετά τις εκπτώσεις) είναι «supply» €."""
+    cap = profile["gas"].get("capacity_kwh_h", 24)
+    regulated = GAS["per_kwh"] * kwh + cap * GAS["capacity_rate"] * days / 365
+    extra = GAS["efk_per_kwh"] * kwh + 0.01
+    return (supply + regulated + extra) * (1 + GAS["vat"])
+
+
+def el_row(p, profile, mpd):
+    """Μέσος μηνιαίος λογαριασμός (τυπικός και μέγιστος μήνας) και σύνολο 1ου έτους."""
+    args = (p["price"], p["fixed"], p.get("price_above"), p.get("tier_limit"))
+    n = p.get("promo_months", 12)  # εισαγωγική τιμή για τους πρώτους n μήνες
+    later = (p.get("price_after", p["price"]), p.get("fixed_after", p["fixed"]), None, None) if n < 12 else args
+    e = profile["electricity"]
+    months = e["kwh_by_month_jan_dec"]
+
+    def year(kwh_of):
+        return sum(el_bill(kwh_of(i), el_supply(kwh_of(i), *(args if i < n else later)), 30, profile, mpd)
+                   for i in range(12))
+
+    return year(lambda i: e["typical_kwh_per_month"]) / 12, year(lambda i: e["max_kwh_per_month"]) / 12, year(lambda i: months[i])
+
+
+def gas_year(price, fixed, profile, no_summer_fixed=False):
+    kwh = profile["gas"]["kwh_by_month_jan_dec"]
+    total = 0.0
+    for i in range(12):
+        f = 0 if (no_summer_fixed and i in (5, 6, 7)) else fixed
+        total += gas_bill(kwh[i], kwh[i] * price + f, DAYS[i], profile)
+    return total
+
+
+def check(profile, bills, mpd):
+    print("Έλεγχος τύπου πάνω στους πραγματικούς λογαριασμούς (η χρέωση προμήθειας παίρνεται από τον λογαριασμό):\n")
+    print(f"{'είδος':8s} {'περίοδος':23s} {'kWh':>8s} {'πραγματικό':>11s} {'τύπος':>8s} {'διαφορά':>8s}")
+    for b in bills:
+        if b["type"] == "electricity":
+            model = el_bill(b["kwh"], b["supply_total"], b["days"], profile, mpd) - (b.get("subsidy") or 0)
+        else:
+            model = gas_bill(b["kwh"], b["supply_total"], b["days"], profile) - (b.get("subsidy") or 0)
+        kind = "ρεύμα" if b["type"] == "electricity" else "αέριο"
+        print(f"{kind:8s} {b['period_start']}-{b['period_end']} {b['kwh']:8.1f} {b['total']:9.2f} € "
+              f"{model:6.2f} € {model - b['total']:+7.2f} €")
+
+
+def main():
+    a = sys.argv[1:]
+    data = os.environ.get("ENERGY_DATA", str(HERE / "example"))
+    if a[:1] == ["--data"]:
+        data, a = a[1], a[2:]
+    profile, offers, bills = load(data)
+    if profile is None:
+        sys.exit(f"Δεν βρέθηκε το {Path(data) / 'profile.json'}")
+    mpd = municipal_per_day(profile, bills)
+    e = profile["electricity"]
+
+    if a[:1] == ["check"]:
+        return check(profile, bills, mpd)
+    if a[:1] == ["el"]:
+        p = {"price": float(a[1]), "fixed": float(a[2])}
+        if len(a) >= 5:
+            p["price_above"], p["tier_limit"] = float(a[3]), float(a[4])
+        m, pk, y = el_row(p, profile, mpd)
+        print(f"{e['typical_kwh_per_month']} kWh: {m:.2f} €/μήνα | {e['max_kwh_per_month']} kWh: {pk:.2f} €/μήνα | χρόνος: {y:.0f} €")
+        return
+    if a[:1] == ["gas"]:
+        ns = len(a) > 3 and a[3] == "nosummer"
+        jan_kwh = profile["gas"]["kwh_by_month_jan_dec"][0]
+        jan = gas_bill(jan_kwh, jan_kwh * float(a[1]) + float(a[2]), 31, profile)
+        print(f"Ιανουάριος: {jan:.2f} € | χρόνος: {gas_year(float(a[1]), float(a[2]), profile, ns):.0f} €")
+        return
+
+    print(f"ΡΕΥΜΑ{'':43s} {e['typical_kwh_per_month']:>5} kWh  {e['max_kwh_per_month']:>5} kWh   χρόνος")
+    rows = sorted(((el_row(p, profile, mpd), p) for p in offers["electricity"]), key=lambda r: r[0][2])
+    for (m, pk, y), p in rows:
+        print(f"{p['name'][:46]:48s} {m:8.1f} € {pk:8.1f} € {y:7.0f} €   {p.get('duration', '')}")
+    print(f"\nΑΕΡΙΟ{'':43s}  χρόνος")
+    rows = sorted(((gas_year(p["price"], p["fixed"], profile, p.get("no_summer_fixed", False)), p) for p in offers["gas"]),
+                  key=lambda r: r[0])
+    for y, p in rows:
+        print(f"{p['name'][:46]:48s} {y:7.0f} €   {p.get('duration', '')}")
+
+
+if __name__ == "__main__":
+    main()

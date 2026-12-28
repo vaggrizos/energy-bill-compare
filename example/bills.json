@@ -1,0 +1,50 @@
+[
+ {
+  "type": "electricity",
+  "provider": "ΗΡΩΝ",
+  "plan": "ΠΑΡΑΔΕΙΓΜΑ",
+  "period_start": "01/10/2026",
+  "period_end": "30/10/2026",
+  "days": 30,
+  "kwh": 200.0,
+  "kva": 8.0,
+  "supply_lines": [
+   {
+    "kwh": 200.0,
+    "price": 0.3,
+    "amount": 60.0
+   }
+  ],
+  "supply_total": 60.0,
+  "regulated_total": 12.23,
+  "supplementary_total": 0.8,
+  "municipal_total": 11.2,
+  "ert": 2.96,
+  "vat": 4.44,
+  "subsidy": 0.0,
+  "total": 91.6
+ },
+ {
+  "type": "gas",
+  "provider": "ΗΡΩΝ",
+  "plan": "ΠΑΡΑΔΕΙΓΜΑ",
+  "period_start": "01/10/2026",
+  "period_end": "31/10/2026",
+  "days": 31,
+  "kwh": 400.0,
+  "capacity_kwh_h": 24.0,
+  "list_price": 0.16,
+  "supply_amount": 64.0,
+  "free_kwh": -200.0,
+  "free_amount": -32.0,
+  "fixed": 4.44,
+  "supply_total": 36.44,
+  "regulated_total": 9.08,
+  "supplementary_total": 0.65,
+  "vat": 2.77,
+  "subsidy": 0.0,
+  "kwh_per_nm3": 11.7,
+  "nm3": 34.2,
+  "total": 48.94
+ }
+]
